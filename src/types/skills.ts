@@ -27,4 +27,6 @@ export interface Skill {
   levels: SkillLevel[];
   interview: InterviewPriority[];
   dependencies: string[];
+  description: string;
+  parentId?: string;
 }
