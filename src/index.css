@@ -1,22 +1,52 @@
-body {
-  margin: 0;
-  background: #040b14;
-  color: #aeb8c5;
-  font-family: "Courier New", monospace;
-}
-
-#root {
-  width: 100vw;
-  height: 100vh;
-
-.react-flow__handle {
-  width: 5px;
-  height: 5px;
-
-  background: #040b14;
-
-  border: 1px solid #0b4d99;
-
-  border-radius: 50%;
-}
+﻿*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#e8ecfa;font:14px "Segoe UI",sans-serif;color-scheme:dark}
+main{height:100dvh;display:grid;grid-template:74px 1fr / 304px 1fr}
+header,aside,footer,.crumb{background:#161c29;padding:20px;border:1px solid #283044}
+header,h4,nav button,strong,label,.filters,.crumb{display:flex;align-items:center;gap:10px}
+header,h4{justify-content:space-between}
+header{grid-column:1/-1}
+strong{font-size:20px}
+i{font:32px sans-serif;color:#a598ff}
+label,h4,small,footer{color:#a7b3cc}
+progress{accent-color:#a598ff}
+aside{overflow:auto;min-height:0}
+button,input,select{font:inherit;border:none;border-radius:9px;padding:10px;cursor:pointer}
+button{color:inherit;background:none}
+button:hover,button[aria-pressed=true]{background:#2a3349}
+button:disabled{opacity:.4}
+input,select{background:#0f1421;border:1px solid #30394e;width:100%;min-width:0}
+input{cursor:text;padding:13px}
+.filters{margin-top:10px;font-size:12px;gap:5px}
+select:first-child{width:75%}
+h4{margin:16px 0 6px}
+h4 button{color:#b5aaff;font-weight:400}
+nav button{width:100%;padding:12px}
+small{margin-left:auto}
+section{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.crumb{padding:8px 16px;background:transparent;border:none;overflow:auto;white-space:nowrap;gap:0}
+.crumb button+button:before{content:'›';margin-right:16px;color:#8790ac}
+.crumb button:last-child{color:#b5aaff}
+footer{line-height:1.5;max-height:32dvh;overflow:auto}
+p{color:#e1e6f1;margin:10px 0}
+section>p{padding:24px}
+.close,.mark{float:right;background:#283044}
+.close{font-size:20px;padding:0 10px}
+.mark{background:#b5aaff;color:#151427;font-weight:600}
+section .react-flow__minimap{background:#20273a;width:128px;height:82px}
+section .react-flow__handle{background:transparent;border:none}
+section .react-flow__controls-button{fill:#161c29}
+@media(max-width:800px){
+main{grid-template:auto auto minmax(0,1fr)/100%}
+header,aside,footer{padding:10px}
+strong{font-size:16px}
+label{font-size:12px}
+progress,i{display:none}
+aside{display:grid;grid-template-columns:1fr 1.5fr;gap:6px}
+.filters,h4{margin:0}
+input,select,nav button,h4 button{padding:7px}
+nav,h4{grid-column:1/-1}
+nav{display:flex;overflow:auto;white-space:nowrap}
+.crumb{padding:2px}
+section .react-flow__minimap{display:none}
+.mark{float:none;display:block;margin-bottom:5px}
 }

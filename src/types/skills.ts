@@ -5,6 +5,7 @@ export type SkillLevel =
   | "staff";
 
 export type SkillCategory =
+  | "analytics skills"
   | "sql"
   | "python"
   | "bi"
@@ -20,13 +21,16 @@ export type InterviewPriority =
   | "mandatory"
   | "recommended";
 
+
 export interface Skill {
   id: string;
   name: string;
   category: SkillCategory;
   levels: SkillLevel[];
   interview: InterviewPriority[];
-  dependencies: string[];
-  description: string;
+  dependencies?: string[];
+  description?: string;
   parentId?: string;
+  treeLevel: number;
+  order: number;
 }

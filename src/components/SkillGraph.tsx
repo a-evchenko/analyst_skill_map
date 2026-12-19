@@ -1,120 +1,39 @@
-import { useMemo } from "react";
+﻿import ReactFlow,{Background,Controls,MiniMap,Position} from 'reactflow'
+import 'reactflow/dist/style.css'
+import type {Skill} from '../types/skills'
 
-import ReactFlow, {
-  Controls,
-} from "reactflow";
-
-import type { Node, Edge } from "reactflow";
-
-import "reactflow/dist/style.css";
-
-import { skills } from "../data/skills";
-
-import dagre from "@dagrejs/dagre";
-
-import type { SkillLevel } from "../types/skills";
-
-interface SkillGraphProps {
-  levelFilter: SkillLevel | "all";
+type Props = {
+  center:Skill, items:Skill[], current:Skill, done:string[],
+  go:(s:Skill)=>void, color:(s:Skill)=>string
 }
 
-export default function SkillGraph({
-  levelFilter,
- }: SkillGraphProps) {
-
-  const filteredSkills = skills.filter((skill) => {
-     if (levelFilter === "all") {
-       return true;
-     }
-
-     return skill.levels.includes(levelFilter);
-   });  
-
-  const nodes: Node[] = useMemo(() => {
-    const dagreGraph = new dagre.graphlib.Graph();
-
-    dagreGraph.setDefaultEdgeLabel(() => ({}));
-
-    dagreGraph.setGraph({
-        rankdir: "TB",
-        nodesep: 80,
-        ranksep: 120,
-    });
-
-
-    skills.forEach((skill) => {
-        dagreGraph.setNode(skill.id, {
-        width: 180,
-        height: 50,
-        });
-    });
-
-
-    skills.forEach((skill) => {
-        if (skill.parentId) {
-        dagreGraph.setEdge(
-            skill.parentId,
-            skill.id
-        );
-        }
-    });
-
-
-    dagre.layout(dagreGraph);
-
-
-    return filteredSkills.map((skill) => {
-        const nodeWithPosition = dagreGraph.node(skill.id);
-
-        return {
-        id: skill.id,
-        position: {
-            x: nodeWithPosition.x - 90,
-            y: nodeWithPosition.y - 25,
-        },
-        data: {
-         label: skill.name,
-        },
-        style: {
-         background: "transparent",
-         color: "#aeb8c5",
-         border: "1px solid #0b4d99",
-         borderRadius: "6px",
-         padding: "12px 20px",
-         fontFamily: '"Courier New", monospace',
-         fontSize: "14px",
-        },
-        };
-    });
-
-  }, [filteredSkills]);
-
-  const edges: Edge[] = useMemo(() => {
-    return filteredSkills
-        .filter((skill) => skill.parentId)
-        .map((skill) => ({
-        id: `${skill.parentId}-${skill.id}`,
-        source: skill.parentId!,
-        target: skill.id,
-        }));
-    }, []);
-
-
-  return (
-    <div style={{ width: "100vw", height: "100vh" }}>
-      <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            fitView
-            defaultEdgeOptions={{
-                style: {
-                stroke: "#0b4d99",
-                strokeWidth: 1,
-                },
-            }}
-        >
-        <Controls />
-      </ReactFlow>
-    </div>
-  );
+export default function SkillGraph({center,items,current,done,go,color}:Props){
+  const half = Math.ceil(items.length/2)
+  const nodes = [center,...items].map((s,i)=>{
+    const left = i>half
+    const size = left?items.length-half:half
+    return {
+      id:s.id,
+      position:i?{x:left?-310:310,y:((i-1)%half-(size-1)/2)*92}:{x:0,y:0},
+      type:i?'output':'default',
+      targetPosition:left?Position.Right:Position.Left,
+      sourcePosition:Position.Right,
+      data:{label:(done.includes(s.id)?'✓ ':'')+s.name},
+      style:{width:208,height:62,display:'grid',placeItems:'center',fontSize:15,fontWeight:600,
+        borderRadius:15,border:'1.5px solid '+color(s),color:i?color(s):'#151427',
+        background:!i?color(s):s===current? '#34354b':'#191f2e',cursor:'pointer'}
+    }
+  })
+  // The central node receives edges on its left and sends them on its right.
+  nodes.forEach((node,i)=>{if(i>half) node.type='input'})
+  return <ReactFlow nodes={nodes} edges={items.map((s,i)=>({
+    id:s.id,source:i<half?center.id:s.id,target:i<half?s.id:center.id,
+    style:{stroke:color(s),strokeWidth:2,opacity:.7}
+  }))} fitView fitViewOptions={{padding:.12,maxZoom:1.2}} minZoom={.15}
+    nodesDraggable={false} nodesConnectable={false}
+    onNodeClick={(_,node)=>go([center,...items].find(x=>x.id===node.id)!)}>
+    <Background color="#35405a" gap={21}/>
+    <Controls showInteractive={false}/>
+    <MiniMap pannable zoomable nodeColor={n=>String(n.style?.color)} maskColor="#090e1988"/>
+  </ReactFlow>
 }
